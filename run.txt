@@ -1,0 +1,46 @@
+@echo off
+echo ===================================
+echo           Call it....
+echo ===================================
+echo.
+echo Please connect phone with usb and press any key..
+pause
+
+echo.
+echo connecting phone to wireless mode
+adb tcpip 5555
+timeout /t 2 >nul
+
+echo.
+echo Extracting phone's IP address...
+
+set FULLIP=
+for /f "tokens=2" %%a in ('adb shell ip addr show wlan0 ^| findstr /C:"inet "') do set FULLIP=%%a
+
+for /f "delims=/ tokens=1" %%b in ("%FULLIP%") do set PHONE_IP=%%b
+
+echo Phone IP found : %PHONE_IP%
+echo.
+
+echo Please remove the usb and press any key...
+pause
+
+echo.
+echo connecting wirelessly
+adb connect %PHONE_IP%:5555
+
+echo.
+echo Verifying connection
+adb devices
+
+echo.
+echo ===================================
+echo          starting app
+echo ===================================
+echo.
+
+cd /d "C:\Devyansh\VS\caller"
+
+streamlit run app.py
+
+pause
